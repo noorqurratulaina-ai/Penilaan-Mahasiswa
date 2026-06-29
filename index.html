@@ -191,22 +191,94 @@
     
     #loadingOverlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.85); backdrop-filter: blur(8px); z-index:9999; justify-content:center; align-items:center; color:white; font-size:18px; font-weight:600; gap: 12px; }
 
-    /* --- Responsive Phone --- */
-    @media (max-width: 992px) {
-      .main { margin-left: 0; padding: 20px !important; width: 100%; }
-      .sidebar { transform: translateX(-100%); width: 260px; box-shadow: 10px 0 30px rgba(0,0,0,0.1); }
-      .sidebar.show { transform: translateX(0); }
-      .card { padding: 20px !important; margin-top: 15px !important; }
-      .login-box { width: 100% !important; margin: 0 auto; }
-      .flex-grid { grid-template-columns: 1fr; gap: 15px; }
-      .stats { grid-template-columns: 1fr 1fr; }
+ 
+  /* GAYA DEFAULT (UNTUK LAPTOP / LAYAR LEBAR)                   */
+   .menu-toggle {
+    display: none; /* SEMBUNYIKAN tombol hamburger di laptop */
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    font-size: 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-right: 12px;
+    transition: all 0.2s;
+  }
+  .menu-toggle:hover {
+    background: var(--primary-hover);
+  }
+
+   /* RESPONSIVE UNTUK HP (MAX-WIDTH: 992PX)                       */
+  @media (max-width: 992px) {
+    /* Paksa main content memakai lebar penuh dan tidak tergeser */
+    .main { 
+      margin-left: 0 !important; 
+      padding: 15px !important; 
+      width: 100% !important; 
+      position: relative;
+      display: block !important;
     }
-	
-    @media print {
-      body * { visibility: hidden; }
-      #certificateBox, #certificateBox * { visibility: visible; }
-      #certificateBox { position: absolute; left: 0; top: 0; width: 100%; border: none; }
+    
+    /* Sidebar di HP: sembunyikan ke kiri, gunakan z-index super tinggi */
+    .sidebar { 
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      height: 100vh !important;
+      width: 270px !important; 
+      transform: translateX(-100%); 
+      transition: transform 0.3s ease-in-out;
+      z-index: 9999 !important; /* Biar ga kehalang komponen lain */
+      background: rgba(255, 255, 255, 0.95) !important; /* Paksa background putih solid di HP biar kelihatan teksnya */
+      box-shadow: 10px 0 30px rgba(0,0,0,0.25);
     }
+    
+    /* Saat tombol digeser/muncul */
+    .sidebar.show { 
+      transform: translateX(0) !important; 
+    }
+
+    /* Pastikan tombol hamburger menu kelihatan jelas di HP */
+    .menu-toggle {
+      display: block !important; /* MUNCULKAN cuma di HP */
+      position: relative;
+      z-index: 1000;
+      background: var(--primary) !important;
+      color: white !important;
+    }
+
+    /* Penyesuaian layout di HP */
+    .navbar { 
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px !important;
+    }
+    
+    .navbar h1 {
+      font-size: 14px !important;
+      line-height: 1.3;
+    }
+
+    .stats { 
+      grid-template-columns: 1fr 1fr !important; /* Jadikan 2 kolom di HP */
+      gap: 10px !important;
+    }
+    
+    .flex-grid { 
+      grid-template-columns: 1fr !important; 
+    }
+  }
+  /* MODAL / CETAK PRINT SERTIFIKAT                               */
+  @media print {
+    body * { visibility: hidden; }
+    #certificateBox, #certificateBox * { visibility: visible; }
+    #certificateBox { position: absolute; left: 0; top: 0; width: 100%; border: none; }
+  }
+</style>
+</style>
   </style>
   
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -259,6 +331,7 @@
 
   <div class="main">
     <div class="navbar">
+	<button class="menu-toggle" onclick="toggleSidebar()">☰</button>
       <h1 id="navbarTitle">Academic Log Unigha - Sistem Penilaian dan Monitoring Akademik</h1>
       <div style="display:flex; align-items:center; gap:12px;">
         <p id="jam" style="font-weight:600; font-size: 13.5px; color: inherit;"></p>
@@ -801,12 +874,33 @@ function showDataNilai() { switchPage("dataNilaiContent", "menu-dataNilai"); }
 function showChatbot() { switchPage("chatbotContent", "menu-chatbot"); }
 function showPengaturan() { switchPage("pengaturanContent", "menu-pengaturan"); }
 
+
+// FUNGSI PINDAH HALAMAN & AUTO-CLOSE SIDEBAR DI HP
 function switchPage(contentId, menuId) {
-  ["dashboardContent", "dataNilaiContent", "chatbotContent", "sertifikatContent", "pengaturanContent"].forEach(p => { document.getElementById(p).style.display = (p === contentId) ? "block" : "none"; });
-  ["menu-dashboard", "menu-dataNilai", "menu-chatbot", "menu-pengaturan", "menu-sertifikat"].forEach(m => {
-    let el = document.getElementById(m); if(el) { if(m === menuId) el.classList.add("active"); else el.classList.remove("active"); }
+  ["dashboardContent", "dataNilaiContent", "chatbotContent", "sertifikatContent", "pengaturanContent"].forEach(p => { 
+    let page = document.getElementById(p);
+    if(page) page.style.display = (p === contentId) ? "block" : "none"; 
   });
-  if (dataTerload && (contentId === "dashboardContent" || contentId === "dataNilaiContent")) tampilkanDataTabel();
+  ["menu-dashboard", "menu-dataNilai", "menu-chatbot", "menu-pengaturan", "menu-sertifikat"].forEach(m => {
+    let el = document.getElementById(m); 
+    if(el) { 
+      if(m === menuId) el.classList.add("active"); else el.classList.remove("active"); 
+    }
+  });
+  if (dataTerload && (contentId === "dashboardContent" || contentId === "dataNilaiContent")) {
+    tampilkanDataTabel();
+  }
+  let sidebar = document.getElementById("sidebar");
+  if (sidebar && window.innerWidth <= 992) {
+    sidebar.classList.remove("show");
+  }
+}
+
+function toggleSidebar(){
+  let sidebar = document.getElementById("sidebar");
+  if (sidebar) {
+    sidebar.classList.toggle("show"); // Kalau ada class 'show' dihapus, kalau ga ada ditambahin
+  }
 }
 
 function showSertifikat() {
